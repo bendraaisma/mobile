@@ -1,2 +1,49 @@
 // For information on how to create your own theme, please refer to:
 // https://ionicframework.com/docs/theming/
+
+:root {
+  --ee-navy: #001e3c;
+  --ee-navy-hover: #002f5f;
+  --ee-orange: #e8551a;
+  --ee-orange-hover: #c7441a;
+  --ee-white: #ffffff;
+  --ee-surface: #f7f9fb;
+  --ee-border: #dde2e9;
+  --ee-text: #0d1b2a;
+  --ee-text-muted: #667080;
+
+  --ion-color-primary: var(--ee-navy);
+  --ion-color-primary-rgb: 0, 30, 60;
+  --ion-color-primary-contrast: var(--ee-white);
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #001a35;
+  --ion-color-primary-tint: #19354f;
+
+  --ion-color-secondary: var(--ee-orange);
+  --ion-color-secondary-rgb: 232, 85, 26;
+  --ion-color-secondary-contrast: var(--ee-white);
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #cc4b17;
+  --ion-color-secondary-tint: #ea6632;
+
+  --ion-background-color: var(--ee-surface);
+  --ion-text-color: var(--ee-text);
+}
+
+.ion-color-primary {
+  --ion-color-base: var(--ion-color-primary);
+  --ion-color-base-rgb: var(--ion-color-primary-rgb);
+  --ion-color-contrast: var(--ion-color-primary-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-primary-contrast-rgb);
+  --ion-color-shade: var(--ion-color-primary-shade);
+  --ion-color-tint: var(--ion-color-primary-tint);
+}
+
+.ion-color-secondary {
+  --ion-color-base: var(--ion-color-secondary);
+  --ion-color-base-rgb: var(--ion-color-secondary-rgb);
+  --ion-color-contrast: var(--ion-color-secondary-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-secondary-contrast-rgb);
+  --ion-color-shade: var(--ion-color-secondary-shade);
+  --ion-color-tint: var(--ion-color-secondary-tint);
+}

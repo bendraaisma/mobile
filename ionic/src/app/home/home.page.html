@@ -1,21 +1,216 @@
-<ion-header [translucent]="true">
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Showcase</ion-title>
+  </ion-toolbar>
   <ion-toolbar>
-    <ion-title> Blank </ion-title>
+    <ion-item lines="none">
+      <ion-label>Backend</ion-label>
+      <ion-select
+        slot="end"
+        [value]="backend()"
+        (ionChange)="selectBackend($event)"
+        aria-label="Select product API backend"
+        interface="popover"
+      >
+        @for (option of backendOptions; track option.value) {
+        <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-button
+      slot="end"
+      fill="clear"
+      color="secondary"
+      [disabled]="isLoading()"
+      (click)="refreshProducts()"
+      aria-label="Refresh products"
+    >
+      Refresh
+    </ion-button>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <ion-grid fixed>
+    <ion-row>
+      <ion-col size="12">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Product Demo</ion-card-title>
+          </ion-card-header>
+          <ion-card-content> Browse our curated selection </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
-  </div>
+    <ion-row>
+      <ion-col size="12">
+        <ion-searchbar
+          placeholder="Search products by title..."
+          [value]="searchQuery()"
+          (ionInput)="onSearchInput($event)"
+          aria-label="Search products by title"
+        />
+        @if (categories().length > 0) {
+        <div class="category-filters" aria-label="Filter by category">
+          @for (category of categories(); track category) {
+          <ion-chip
+            [color]="selectedCategories().includes(category) ? 'primary' : 'medium'"
+            [outline]="!selectedCategories().includes(category)"
+            (click)="toggleCategory(category)"
+            [attr.aria-pressed]="selectedCategories().includes(category)"
+          >
+            {{ category }}
+          </ion-chip>
+          }
+        </div>
+        }
+      </ion-col>
+    </ion-row>
+
+    <ion-row>
+      <ion-col size="12">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Cart ({{ cartCount() }})</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            @if (cartItems().length === 0) {
+            <ion-text color="medium">Your cart is empty.</ion-text>
+            } @else {
+            <ion-list lines="none" class="cart-list">
+              @for (item of cartItems(); track item.id) {
+              <ion-card class="cart-entry">
+                <ion-card-content>
+                  <div class="cart-item-heading">
+                    <ion-label>
+                      <h2>{{ item.title }}</h2>
+                      <p>{{ item.price | currency }} each</p>
+                    </ion-label>
+                    <ion-button
+                      class="cart-remove"
+                      fill="clear"
+                      color="danger"
+                      (click)="remove(item.id)"
+                      [attr.aria-label]="'Remove ' + item.title + ' from cart'"
+                    >
+                      Remove
+                    </ion-button>
+                  </div>
+                  <div class="cart-item-footer">
+                    <div class="quantity-controls">
+                      <ion-button
+                        class="quantity-button"
+                        fill="outline"
+                        [disabled]="item.quantity === 1"
+                        (click)="decrement(item.id)"
+                        [attr.aria-label]="'Decrease ' + item.title + ' quantity'"
+                      >
+                        −
+                      </ion-button>
+                      <ion-note class="quantity-value">{{ item.quantity }}</ion-note>
+                      <ion-button
+                        class="quantity-button"
+                        fill="outline"
+                        (click)="increment(item.id)"
+                        [attr.aria-label]="'Increase ' + item.title + ' quantity'"
+                      >
+                        +
+                      </ion-button>
+                    </div>
+                    <div class="cart-line-total">
+                      <ion-note>Line total</ion-note>
+                      <ion-text>{{ item.price * item.quantity | currency }}</ion-text>
+                    </div>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+              }
+            </ion-list>
+            <ion-item lines="none" class="cart-total">
+              <ion-label>Total</ion-label>
+              <ion-text slot="end">{{ cartTotal() | currency }}</ion-text>
+            </ion-item>
+            }
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+
+    <ion-row>
+      <ion-col size="12">
+        @if (isLoading() && products().length === 0) {
+        <div class="status-message" role="status">
+          <ion-spinner name="crescent" />
+          <ion-text>Loading products from {{ backendLabel() }}…</ion-text>
+        </div>
+        } @else if (error() && products().length === 0) {
+        <ion-card color="danger">
+          <ion-card-content>
+            <p role="alert">{{ error() }}</p>
+            <ion-button fill="outline" color="light" (click)="refreshProducts()"> Try again </ion-button>
+          </ion-card-content>
+        </ion-card>
+        } @else { @if (error()) {
+        <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+        } @if (filteredProducts().length === 0) {
+        <ion-card>
+          <ion-card-content>No products found. Try changing your search or filters.</ion-card-content>
+        </ion-card>
+        } @else {
+        <ion-grid>
+          <ion-row>
+            @for (product of filteredProducts(); track product.id) {
+            <ion-col size="12" size-md="6" size-lg="4">
+              <ion-card class="product-card">
+                <ion-img [src]="product.image" [alt]="product.title" />
+                <ion-card-header>
+                  <ion-card-title>{{ product.title }}</ion-card-title>
+                  <ion-note>{{ product.category }}</ion-note>
+                </ion-card-header>
+                <ion-card-content>
+                  <div class="product-card-content">
+                    <p class="product-description" [class.expanded]="isDescriptionExpanded(product.id)">
+                      {{ product.description }}
+                    </p>
+                    <button
+                      class="description-toggle"
+                      type="button"
+                      [attr.aria-expanded]="isDescriptionExpanded(product.id)"
+                      (click)="toggleDescription(product.id)"
+                    >
+                      {{ isDescriptionExpanded(product.id) ? 'Show less' : 'Show more' }}
+                    </button>
+                    <div class="product-rating" [attr.aria-label]="product.rating.rate + ' out of 5 stars'">
+                      <span class="stars" aria-hidden="true">
+                        @for (star of stars(product.rating.rate); track $index) {
+                        <span class="star" [class.full]="star === 'full'" [class.half]="star === 'half'">★</span>
+                        }
+                      </span>
+                      <ion-note>({{ product.rating.count }})</ion-note>
+                    </div>
+                    <div class="product-actions">
+                      <ion-text color="primary"><strong>{{ product.price | currency }}</strong></ion-text>
+                      <ion-button color="secondary" (click)="addToCart(product)">Add to cart</ion-button>
+                    </div>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+            }
+          </ion-row>
+        </ion-grid>
+        } }
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-toast
+    [isOpen]="isUndoToastOpen()"
+    [message]="pendingUndo()?.item?.title + ' removed from cart.'"
+    [buttons]="[{ text: 'Undo', role: 'undo', handler: () => undoRemoval() }]"
+    [duration]="5000"
+    (didDismiss)="dismissUndoToast()"
+    position="bottom"
+  />
 </ion-content>
