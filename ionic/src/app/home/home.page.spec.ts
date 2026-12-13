@@ -84,6 +84,26 @@ describe('HomePage', () => {
     expect(toggles[1].getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('keeps the cart open by default and allows it to collapse and reopen', () => {
+    const cartContent = fixture.nativeElement.querySelector('#cart-content') as HTMLElement;
+    const toggle = fixture.nativeElement.querySelector('.cart-toggle') as HTMLElement;
+
+    expect(component.isCartOpen()).toBe(true);
+    expect(cartContent.hidden).toBe(false);
+    expect(toggle.textContent?.trim()).toContain('Collapse');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(component.isCartOpen()).toBe(false);
+    expect(cartContent.hidden).toBe(true);
+    expect(toggle.textContent?.trim()).toContain('Expand');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(component.isCartOpen()).toBe(true);
+    expect(cartContent.hidden).toBe(false);
+  });
+
   it('updates cart quantities and restores a removed item', () => {
     component.addToCart(component.products()[0]);
     component.addToCart(component.products()[0]);

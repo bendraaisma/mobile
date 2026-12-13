@@ -134,6 +134,7 @@ export class HomePage {
   readonly cartItems = signal<CartItem[]>(readStorage(CART_KEY, []));
   readonly pendingUndo = signal<RemovedCartItem | null>(null);
   readonly isUndoToastOpen = signal(false);
+  readonly isCartOpen = signal(true);
   readonly expandedDescriptions = signal(new Set<number>());
 
   readonly categories = computed(() =>
@@ -201,6 +202,10 @@ export class HomePage {
 
   backendLabel(): string {
     return this.backendOptions.find((option) => option.value === this.backend())?.label ?? '';
+  }
+
+  toggleCart(): void {
+    this.isCartOpen.update((isOpen) => !isOpen);
   }
 
   stars(rate: number): ('full' | 'half' | 'empty')[] {
