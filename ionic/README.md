@@ -117,9 +117,16 @@ APK distribution through a download link is planned. [capacitor.config.ts](capac
 Install Android Studio and its required Android SDK and Java tooling. If Android support has not yet been added to the checkout, run these commands from `mobile/ionic/`:
 
 ```bash
-npm install @capacitor/android@^9
 npx cap add android
 ```
+
+The icon and splash source images are in [src/assets/](src/assets/). After adding the Android project, and whenever these images change, generate the native resources:
+
+```bash
+npx capacitor-assets generate --android --assetPath src/assets
+```
+
+The generator normally looks in the project-root `assets/` or `resources/` directory, not `src/assets/`. It replaces the generated Android icon and splash resources in `android/app/src/main/res/`.
 
 Build and sync the Android project:
 
@@ -129,6 +136,6 @@ npx cap sync android
 npx cap open android
 ```
 
-These setup commands add an Android dependency and native project to the working tree. After initial setup, rebuild the web app and run `npx cap sync android` whenever the web assets or native dependencies change.
+After initial setup, rebuild the web app and run `npx cap sync android` whenever the web assets or native dependencies change. Rebuild and reinstall the APK after changing native resources. Android 12 and later use a system splash screen, which may briefly show the app icon instead of the full splash image.
 
 Once the production endpoints and app identity are tested on Android, use Android Studio to generate a signed release APK. Keep the signing key and credentials outside the repository and securely backed up; the same signing identity is needed for app updates. Publishing the APK and adding its download link are separate future steps.
