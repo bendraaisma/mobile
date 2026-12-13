@@ -153,4 +153,12 @@ The service is available locally at <http://localhost:8087/download/showcase-deb
 
 This is a **debug** build, not a signed release suitable for production distribution. A new container build may use a different debug signing key, so installing an update over an earlier APK may fail. Uninstalling the earlier app removes its local data. Use a securely managed release signing key for distributable releases.
 
-The Compose service is local. For Kubernetes, build and publish this image and deploy an internal Service named `ionic-apk` on port `80` in the frontend's namespace, or configure the frontend's `APK_UPSTREAM` to the appropriate service address. The download link will return an error until the service is deployed; no Kubernetes deployment is configured by the Dockerfile.
+## Kubernetes Deployment
+
+The [mobile GitLab pipeline](../.gitlab-ci.yml) includes Auto DevOps, runs unit tests and lint, builds the APK image, and deploys an internal `ionic-apk` Service on port `80`. Custom build and deployment jobs replace the template's default build and deployment jobs; container scanning targets the APK service image. The default branch deploys to `staging-showcase` automatically; `production_ionic_apk` manually promotes the same image to `showcase` after staging succeeds. The existing frontend Nginx proxy forwards `/download/` to this Service. Deploy the frontend as well; the download link returns an error until the APK Service is available.
+
+Enable the mobile project's GitLab Container Registry and Kubernetes agent access. The pipeline uses GitLab's `CI_REGISTRY_USER` and `CI_REGISTRY_PASSWORD` to push and pull the image.
+
+**Image-pull limitation:** `CI_REGISTRY_PASSWORD` expires when its job ends, but Kubernetes retains it in the `ionic-apk-registry` Secret. Replacement pods may fail to pull the private image after that, for example on a new node. A long-lived registry deploy token with `read_registry` access is needed for reliable pulls after the job.
+
+Both deployments serve the **debug** APK described above; a production deployment here does not turn it into a release-signed APK.

@@ -1,0 +1,190 @@
+include:
+  - template: Auto-DevOps.gitlab-ci.yml
+
+stages:
+  - build
+  - test
+  - deploy
+  - review
+  - dast
+  - staging
+  - canary
+  - production
+  - incremental rollout 10%
+  - incremental rollout 25%
+  - incremental rollout 50%
+  - incremental rollout 100%
+  - performance
+  - cleanup
+
+variables:
+  KUBE_CONTEXT: "bernard/infrastructure:showcase"
+  BUILD_DISABLED: "true"
+  TEST_DISABLED: "true"
+  CODE_QUALITY_DISABLED: "true"
+  REVIEW_DISABLED: "true"
+  DAST_DISABLED: "true"
+  BROWSER_PERFORMANCE_DISABLED: "true"
+  LOAD_PERFORMANCE_DISABLED: "true"
+  CS_IMAGE: "$CI_REGISTRY_IMAGE/ionic-apk:$CI_COMMIT_SHA"
+  CS_REGISTRY_USER: "$CI_REGISTRY_USER"
+  CS_REGISTRY_PASSWORD: "$CI_REGISTRY_PASSWORD"
+  CS_DOCKERFILE_PATH: "ionic/Dockerfile"
+
+workflow:
+  rules:
+    - changes:
+        - .gitlab-ci.yml
+        - ionic/**/*
+      when: always
+    - when: never
+
+test_ionic:
+  stage: test
+  image: node:24
+  needs: []
+  script:
+    - cd ionic
+    - npm ci
+    - npm run test:unit
+    - npm run lint
+
+build_ionic_apk:
+  stage: build
+  image:
+    name: ghcr.io/osscontainertools/kaniko:debug
+    entrypoint: [""]
+  script:
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/ionic"
+      --dockerfile "${CI_PROJECT_DIR}/ionic/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}/ionic-apk:${CI_COMMIT_SHA}"
+      --cache=true
+
+container_scanning:
+  needs:
+    - build_ionic_apk
+
+.disable_auto_deploy: &disable_auto_deploy
+  rules:
+    - when: never
+
+staging: *disable_auto_deploy
+canary: *disable_auto_deploy
+production: *disable_auto_deploy
+production_manual: *disable_auto_deploy
+"rollout 10%": *disable_auto_deploy
+"rollout 25%": *disable_auto_deploy
+"rollout 50%": *disable_auto_deploy
+"rollout 100%": *disable_auto_deploy
+"timed rollout 10%": *disable_auto_deploy
+"timed rollout 25%": *disable_auto_deploy
+"timed rollout 50%": *disable_auto_deploy
+"timed rollout 100%": *disable_auto_deploy
+production_ecs: *disable_auto_deploy
+production_fargate: *disable_auto_deploy
+production_ec2: *disable_auto_deploy
+
+.deploy_ionic_apk:
+  image:
+    name: registry.gitlab.com/gitlab-org/cluster-integration/auto-deploy-image:v2.150.0
+    entrypoint: [""]
+  before_script:
+    - kubectl config use-context "$KUBE_CONTEXT"
+    - kubectl get namespace "$KUBE_NAMESPACE"
+  script:
+    - |
+      set -eu
+      kubectl create secret docker-registry ionic-apk-registry \
+        --namespace="$KUBE_NAMESPACE" \
+        --docker-server="$CI_REGISTRY" \
+        --docker-username="$CI_REGISTRY_USER" \
+        --docker-password="$CI_REGISTRY_PASSWORD" \
+        --dry-run=client --output=yaml | kubectl apply -f -
+
+      cat <<EOF | kubectl apply -f -
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: ionic-apk
+        namespace: ${KUBE_NAMESPACE}
+      spec:
+        type: ClusterIP
+        selector:
+          app.kubernetes.io/name: ionic-apk
+        ports:
+          - name: http
+            port: 80
+            targetPort: http
+      ---
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: ionic-apk
+        namespace: ${KUBE_NAMESPACE}
+      spec:
+        replicas: 1
+        selector:
+          matchLabels:
+            app.kubernetes.io/name: ionic-apk
+        template:
+          metadata:
+            labels:
+              app.kubernetes.io/name: ionic-apk
+          spec:
+            imagePullSecrets:
+              - name: ionic-apk-registry
+            containers:
+              - name: ionic-apk
+                image: ${CI_REGISTRY_IMAGE}/ionic-apk:${CI_COMMIT_SHA}
+                imagePullPolicy: IfNotPresent
+                ports:
+                  - name: http
+                    containerPort: 80
+                readinessProbe:
+                  tcpSocket:
+                    port: http
+                  periodSeconds: 10
+                livenessProbe:
+                  tcpSocket:
+                    port: http
+                  initialDelaySeconds: 10
+                  periodSeconds: 20
+      EOF
+
+      kubectl rollout status deployment/ionic-apk \
+        --namespace="$KUBE_NAMESPACE" --timeout=10m
+
+staging_ionic_apk:
+  extends: .deploy_ionic_apk
+  stage: staging
+  resource_group: showcase-staging-ionic-apk
+  variables:
+    KUBE_NAMESPACE: staging-showcase
+  environment:
+    name: staging
+    url: https://staging-showcase.draaisma.tech/download/showcase-debug.apk
+  needs:
+    - build_ionic_apk
+    - test_ionic
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+production_ionic_apk:
+  extends: .deploy_ionic_apk
+  stage: production
+  resource_group: showcase-production-ionic-apk
+  variables:
+    KUBE_NAMESPACE: showcase
+  environment:
+    name: production
+    url: https://showcase.draaisma.tech/download/showcase-debug.apk
+  needs:
+    - build_ionic_apk
+    - staging_ionic_apk
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+      allow_failure: false

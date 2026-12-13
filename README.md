@@ -11,3 +11,5 @@ The app can be run in a browser using the Ionic project's Angular development se
 ## Android distribution
 
 The Compose stack builds a debug APK download service, linked from the Angular storefront. See the [Ionic README](ionic/README.md#docker-debug-apk-download) for local use and the limitations of debug builds; release distribution requires separate signing and deployment.
+
+The [GitLab pipeline](.gitlab-ci.yml) deploys the debug APK service to staging automatically and to production manually. See [Kubernetes deployment](ionic/README.md#kubernetes-deployment) for registry and cluster prerequisites.
