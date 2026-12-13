@@ -1,0 +1,13 @@
+# Showcase Mobile
+
+The Showcase mobile app is an Ionic and Angular product catalogue. Like the browser storefront, it lets users select a backend, browse and filter products, and manage a shopping cart.
+
+The app's development, testing, and Android packaging information is in [ionic/README.md](ionic/README.md).
+
+## Local development
+
+The app can be run in a browser using the Ionic project's Angular development server. The backend APIs require PostgreSQL; Garage and its image importer are also needed to display product images. See the [Ionic README](ionic/README.md) for setup.
+
+## Android distribution
+
+The app is intended to be distributed as an Android APK through a future download link. The Android native project and download link are not yet configured; see the [Ionic README](ionic/README.md#android-apk) for the remaining setup.
