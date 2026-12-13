@@ -27,7 +27,7 @@ Ionic app
   └── /image/ → development proxy → Garage
 ```
 
-The Android app will need a reachable server for these routes; the development proxy is not included in an APK.
+Production builds use the public Showcase server for these routes; the development proxy is not included in an APK.
 
 ## Features
 
@@ -44,7 +44,7 @@ src/
 ├── app/
 │   ├── app.routes.ts          # Home route
 │   └── home/                  # Catalogue, backend selection, and cart
-├── environments/              # API and image paths for each build
+├── environments/              # API and image URLs for each build
 ├── global.scss                # Global Ionic styles
 └── theme/variables.scss       # Showcase colors and Ionic theme
 e2e/                           # Playwright browser tests
@@ -106,19 +106,24 @@ The web build is written to `www/`. This command does **not** produce an APK.
 
 ## Environment Configuration
 
-[environment.ts](src/environments/environment.ts) is used for development; production builds replace it with [environment.prod.ts](src/environments/environment.prod.ts). Both currently use relative `/api/...` product paths and `/image` for images. The dev-server proxy handles those paths only while serving the app locally.
+[environment.ts](src/environments/environment.ts) is used for development; production builds replace it with [environment.prod.ts](src/environments/environment.prod.ts). Development uses relative `/api/...` and `/image` paths through the dev-server proxy. Production uses `https://showcase.draaisma.tech` for both product APIs and images.
 
-For an Android build, configure the production product URLs and image base URL to point to a reachable HTTPS server that routes to the APIs and image service. Ensure that server permits requests from the Capacitor WebView origin and test on a device. A device's `localhost` is not the development computer, and the browser development proxy is not available in the packaged app.
+On Android, the bundled Capacitor HTTP plugin is enabled in [capacitor.config.ts](capacitor.config.ts) so API requests use native networking rather than depending on WebView CORS access. Sync the Capacitor project after changing this configuration and test on a device. A production web build running in a browser still requires cross-origin access to be allowed by the server.
 
 ## Android APK
 
-APK distribution through a download link is planned, but no Android project, APK, or download link is currently provided. [capacitor.config.ts](capacitor.config.ts) still contains the starter app identity; choose the final app ID and name before preparing a release.
+APK distribution through a download link is planned. [capacitor.config.ts](capacitor.config.ts) still contains the starter app identity; choose the final app ID and name before preparing a release.
 
-To prepare Android support, install Android Studio and its required Android SDK and Java tooling, then, from `mobile/ionic/`:
+Install Android Studio and its required Android SDK and Java tooling. If Android support has not yet been added to the checkout, run these commands from `mobile/ionic/`:
 
 ```bash
 npm install @capacitor/android@^9
 npx cap add android
+```
+
+Build and sync the Android project:
+
+```bash
 npm run build
 npx cap sync android
 npx cap open android
@@ -126,4 +131,4 @@ npx cap open android
 
 These setup commands add an Android dependency and native project to the working tree. After initial setup, rebuild the web app and run `npx cap sync android` whenever the web assets or native dependencies change.
 
-Once the production endpoints and app identity are configured and tested on Android, use Android Studio to generate a signed release APK. Keep the signing key and credentials outside the repository and securely backed up; the same signing identity is needed for app updates. Publishing the APK and adding its download link are separate future steps.
+Once the production endpoints and app identity are tested on Android, use Android Studio to generate a signed release APK. Keep the signing key and credentials outside the repository and securely backed up; the same signing identity is needed for app updates. Publishing the APK and adding its download link are separate future steps.

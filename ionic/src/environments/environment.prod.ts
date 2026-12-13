@@ -1,13 +1,15 @@
+const showcaseUrl = 'https://showcase.draaisma.tech';
+
 export const environment = {
   production: true,
-  imageBaseUrl: '/image',
+  imageBaseUrl: `${showcaseUrl}/image`,
   productsApi: {
-    springboot: '/api/springboot/products',
-    quarkus: '/api/quarkus/products',
-    micronaut: '/api/micronaut/products',
-    django: '/api/django/products',
-    fast: '/api/fast/products',
-    aspnet: '/api/aspnet/products',
-    nestjs: '/api/nestjs/products',
+    springboot: `${showcaseUrl}/api/springboot/products`,
+    quarkus: `${showcaseUrl}/api/quarkus/products`,
+    micronaut: `${showcaseUrl}/api/micronaut/products`,
+    django: `${showcaseUrl}/api/django/products`,
+    fast: `${showcaseUrl}/api/fast/products`,
+    aspnet: `${showcaseUrl}/api/aspnet/products`,
+    nestjs: `${showcaseUrl}/api/nestjs/products`,
   },
 };

@@ -10,4 +10,4 @@ The app can be run in a browser using the Ionic project's Angular development se
 
 ## Android distribution
 
-The app is intended to be distributed as an Android APK through a future download link. The Android native project and download link are not yet configured; see the [Ionic README](ionic/README.md#android-apk) for the remaining setup.
+The app is intended to be distributed as an Android APK through a future download link. See the [Ionic README](ionic/README.md#android-apk) for Android setup and release preparation.

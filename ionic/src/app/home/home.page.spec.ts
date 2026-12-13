@@ -64,6 +64,18 @@ describe('HomePage', () => {
     expect(fixture.nativeElement.querySelector('.product-count').textContent).toContain('1 product from Quarkus');
   });
 
+  it('resolves product images against an absolute image base URL', () => {
+    const originalBaseUrl = environment.imageBaseUrl;
+    environment.imageBaseUrl = 'https://example.test/image';
+    try {
+      component.refreshProducts();
+      httpMock.expectOne(environment.productsApi.springboot).flush(PRODUCTS);
+      expect(component.products()[0].image).toBe('https://example.test/image/images/shirt.jpg');
+    } finally {
+      environment.imageBaseUrl = originalBaseUrl;
+    }
+  });
+
   it('shows the total API count even when product filters are active', () => {
     component.onSearchInput(new CustomEvent('ionInput', { detail: { value: 'ring' } }));
     fixture.detectChanges();
