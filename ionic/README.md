@@ -13,6 +13,7 @@ An Ionic and Angular product catalogue for mobile devices. Select a backend API,
 - [Building for Production](#building-for-production)
 - [Environment Configuration](#environment-configuration)
 - [Android APK](#android-apk)
+- [Docker Debug APK Download](#docker-debug-apk-download)
 
 ## Architecture
 
@@ -138,4 +139,18 @@ npx cap open android
 
 After initial setup, rebuild the web app and run `npx cap sync android` whenever the web assets or native dependencies change. Rebuild and reinstall the APK after changing native resources. Android 12 and later use a system splash screen, which may briefly show the app icon instead of the full splash image.
 
-Once the production endpoints and app identity are tested on Android, use Android Studio to generate a signed release APK. Keep the signing key and credentials outside the repository and securely backed up; the same signing identity is needed for app updates. Publishing the APK and adding its download link are separate future steps.
+Once the production endpoints and app identity are tested on Android, use Android Studio to generate a signed release APK. Keep the signing key and credentials outside the repository and securely backed up; the same signing identity is needed for app updates. Release distribution is separate from the debug download below.
+
+## Docker Debug APK Download
+
+The [Dockerfile](Dockerfile) generates an Android project, builds the production web assets and a debug APK, and serves the APK from an Nginx container. The generated APK uses the production API and image URLs. From the Showcase repository root:
+
+```bash
+docker compose -f infrastructure/development/docker/docker-compose.yml up --build ionic-apk
+```
+
+The service is available locally at <http://localhost:8087/download/showcase-debug.apk>. With the Angular container running, its download link goes through <http://localhost:4200/download/showcase-debug.apk>. The Angular development server also proxies `/download/` to port `8087`. Set `IONIC_APK_PORT` to change the Compose host port; update Angular's development proxy accordingly if it is changed.
+
+This is a **debug** build, not a signed release suitable for production distribution. A new container build may use a different debug signing key, so installing an update over an earlier APK may fail. Uninstalling the earlier app removes its local data. Use a securely managed release signing key for distributable releases.
+
+The Compose service is local. For Kubernetes, build and publish this image and deploy an internal Service named `ionic-apk` on port `80` in the frontend's namespace, or configure the frontend's `APK_UPSTREAM` to the appropriate service address. The download link will return an error until the service is deployed; no Kubernetes deployment is configured by the Dockerfile.

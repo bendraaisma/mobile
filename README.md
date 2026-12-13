@@ -10,4 +10,4 @@ The app can be run in a browser using the Ionic project's Angular development se
 
 ## Android distribution
 
-The app is intended to be distributed as an Android APK through a future download link. See the [Ionic README](ionic/README.md#android-apk) for Android setup and release preparation.
+The Compose stack builds a debug APK download service, linked from the Angular storefront. See the [Ionic README](ionic/README.md#docker-debug-apk-download) for local use and the limitations of debug builds; release distribution requires separate signing and deployment.
