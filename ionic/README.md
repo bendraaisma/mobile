@@ -14,6 +14,7 @@ An Ionic and Angular product catalogue for mobile devices. Select a backend API,
 - [Environment Configuration](#environment-configuration)
 - [Android APK](#android-apk)
 - [Docker Debug APK Download](#docker-debug-apk-download)
+- [Kubernetes Deployment](#kubernetes-deployment)
 
 ## Architecture
 
@@ -33,7 +34,7 @@ Production builds use the public Showcase server for these routes; the developme
 ## Features
 
 - Select Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, or NestJS and refresh the catalogue.
-- Browse product images, prices, ratings, review counts, and expandable descriptions.
+- Browse product images, prices, ratings, review counts, and descriptions that can be expanded beyond three lines.
 - Search by title and filter by category.
 - Add products to the cart, adjust quantities, remove items, and undo the most recent removal.
 - See loading, empty, and error states.
@@ -113,7 +114,7 @@ On Android, the bundled Capacitor HTTP plugin is enabled in [capacitor.config.ts
 
 ## Android APK
 
-APK distribution through a download link is planned. [capacitor.config.ts](capacitor.config.ts) still contains the starter app identity; choose the final app ID and name before preparing a release.
+The Angular storefront provides a download link for the debug APK; see [Docker Debug APK Download](#docker-debug-apk-download) and [Kubernetes Deployment](#kubernetes-deployment). [capacitor.config.ts](capacitor.config.ts) still contains the starter app identity; choose the final app ID and name before preparing a release.
 
 Install Android Studio and its required Android SDK and Java tooling. If Android support has not yet been added to the checkout, run these commands from `mobile/ionic/`:
 
@@ -162,3 +163,5 @@ Enable the mobile project's GitLab Container Registry and Kubernetes agent acces
 **Image-pull limitation:** `CI_REGISTRY_PASSWORD` expires when its job ends, but Kubernetes retains it in the `ionic-apk-registry` Secret. Replacement pods may fail to pull the private image after that, for example on a new node. A long-lived registry deploy token with `read_registry` access is needed for reliable pulls after the job.
 
 Both deployments serve the **debug** APK described above; a production deployment here does not turn it into a release-signed APK.
+
+The download paths are <https://staging-showcase.draaisma.tech/download/showcase-debug.apk> and <https://showcase.draaisma.tech/download/showcase-debug.apk>, provided the frontend and APK Service are deployed and available.
