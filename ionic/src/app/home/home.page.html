@@ -1,6 +1,12 @@
 <ion-header class="ion-no-border">
   <ion-toolbar color="primary">
-    <ion-title>Showcase</ion-title>
+    <ion-title class="brand-title">
+      <span class="brand">
+        <span class="brand-name">Showcase</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-product">Product Demo</span>
+      </span>
+    </ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="toggleCart()"> Cart ({{ cartCount() }}) · {{ cartTotal() | currency }} </ion-button>
     </ion-buttons>
