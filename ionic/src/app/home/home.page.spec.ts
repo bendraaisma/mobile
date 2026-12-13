@@ -72,6 +72,19 @@ describe('HomePage', () => {
     expect(fixture.nativeElement.querySelector('.product-count').textContent).toContain('2 products from Spring Boot');
   });
 
+  it('shows loading and error status instead of a misleading product count', () => {
+    component.refreshProducts();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.product-count').textContent).toContain('Loading Spring Boot');
+
+    httpMock
+      .expectOne(environment.productsApi.springboot)
+      .flush('Unavailable', { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.product-count').textContent).toContain('Spring Boot unavailable');
+    expect(component.products()).toHaveLength(2);
+  });
+
   it('filters products by title and selected category', () => {
     component.onSearchInput(new CustomEvent('ionInput', { detail: { value: 'ring' } }));
     expect(component.filteredProducts().map((product) => product.title)).toEqual(['Gold Ring']);
@@ -94,40 +107,46 @@ describe('HomePage', () => {
     expect(toggles[1].getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('keeps the cart open by default and allows it to collapse and reopen', () => {
-    const cartContent = fixture.nativeElement.querySelector('#cart-content') as HTMLElement;
-    const toggle = fixture.nativeElement.querySelector('.cart-toggle') as HTMLElement;
-
+  it('opens the cart drawer on request and closes it when dismissed', () => {
+    expect(component.isCartOpen()).toBe(false);
+    component.toggleCart();
+    fixture.detectChanges();
     expect(component.isCartOpen()).toBe(true);
-    expect(cartContent.hidden).toBe(false);
-    expect(toggle.textContent?.trim()).toContain('Collapse');
 
-    toggle.click();
+    fixture.nativeElement.querySelector('ion-modal').dispatchEvent(new CustomEvent('didDismiss'));
     fixture.detectChanges();
     expect(component.isCartOpen()).toBe(false);
-    expect(cartContent.hidden).toBe(true);
-    expect(toggle.textContent?.trim()).toContain('Expand');
-
-    toggle.click();
-    fixture.detectChanges();
-    expect(component.isCartOpen()).toBe(true);
-    expect(cartContent.hidden).toBe(false);
   });
 
   it('updates cart quantities and restores a removed item', () => {
     component.addToCart(component.products()[0]);
     component.addToCart(component.products()[0]);
     expect(component.cartItems()[0].quantity).toBe(2);
+    expect(component.addedProduct()).toBe('Blue Shirt');
 
     component.decrement(1);
     expect(component.cartTotal()).toBe(20);
     component.remove(1);
     expect(component.cartItems()).toHaveLength(0);
-    expect(component.isUndoToastOpen()).toBe(true);
+    expect(component.pendingUndo()?.item.title).toBe('Blue Shirt');
 
     component.undoRemoval();
     expect(component.cartItems()[0].quantity).toBe(1);
     expect(component.cartTotal()).toBe(20);
     expect(component.pendingUndo()).toBeNull();
+  });
+
+  it('restores the latest removed item in its original position with its quantity', () => {
+    component.addToCart(component.products()[0]);
+    component.addToCart(component.products()[1]);
+    component.increment(1);
+    component.remove(1);
+
+    component.undoRemoval();
+
+    expect(component.cartItems().map((item) => [item.id, item.quantity])).toEqual([
+      [1, 2],
+      [2, 1],
+    ]);
   });
 });

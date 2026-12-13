@@ -3,11 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import {
   IonButton,
+  IonButtons,
   IonCard,
   IonCardContent,
   IonCardHeader,
   IonCardTitle,
-  IonChip,
   IonCol,
   IonContent,
   IonGrid,
@@ -16,6 +16,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonModal,
   IonNote,
   IonRow,
   IonSearchbar,
@@ -26,6 +27,7 @@ import {
   IonTitle,
   IonToast,
   IonToolbar,
+  IonFooter,
 } from '@ionic/angular';
 import type { Subscription } from 'rxjs';
 
@@ -94,11 +96,11 @@ function writeStorage(key: string, value: string): void {
   imports: [
     CurrencyPipe,
     IonButton,
+    IonButtons,
     IonCard,
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
-    IonChip,
     IonCol,
     IonContent,
     IonGrid,
@@ -107,6 +109,7 @@ function writeStorage(key: string, value: string): void {
     IonItem,
     IonLabel,
     IonList,
+    IonModal,
     IonNote,
     IonRow,
     IonSearchbar,
@@ -117,6 +120,7 @@ function writeStorage(key: string, value: string): void {
     IonTitle,
     IonToast,
     IonToolbar,
+    IonFooter,
   ],
 })
 export class HomePage {
@@ -133,8 +137,8 @@ export class HomePage {
   readonly selectedCategories = signal<string[]>(readStorage(CATEGORIES_KEY, []));
   readonly cartItems = signal<CartItem[]>(readStorage(CART_KEY, []));
   readonly pendingUndo = signal<RemovedCartItem | null>(null);
-  readonly isUndoToastOpen = signal(false);
-  readonly isCartOpen = signal(true);
+  readonly isCartOpen = signal(false);
+  readonly addedProduct = signal<string | null>(null);
   readonly expandedDescriptions = signal(new Set<number>());
 
   readonly categories = computed(() =>
@@ -250,6 +254,7 @@ export class HomePage {
         ? items.map((item) => (item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item))
         : [...items, { ...product, quantity: 1 }];
     });
+    this.addedProduct.set(product.title);
   }
 
   increment(id: number): void {
@@ -275,7 +280,6 @@ export class HomePage {
 
     this.pendingUndo.set({ item: items[index], index });
     this.cartItems.set(items.filter((item) => item.id !== id));
-    this.isUndoToastOpen.set(true);
   }
 
   undoRemoval(): void {
@@ -289,12 +293,6 @@ export class HomePage {
       restored.splice(Math.min(removed.index, restored.length), 0, removed.item);
       return restored;
     });
-    this.pendingUndo.set(null);
-    this.isUndoToastOpen.set(false);
-  }
-
-  dismissUndoToast(): void {
-    this.isUndoToastOpen.set(false);
     this.pendingUndo.set(null);
   }
 }
