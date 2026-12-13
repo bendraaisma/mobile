@@ -3,30 +3,36 @@
     <ion-title>Showcase</ion-title>
   </ion-toolbar>
   <ion-toolbar>
-    <ion-item lines="none">
-      <ion-label>Backend</ion-label>
-      <ion-select
-        slot="end"
-        [value]="backend()"
-        (ionChange)="selectBackend($event)"
-        aria-label="Select product API backend"
-        interface="popover"
-      >
-        @for (option of backendOptions; track option.value) {
-        <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
-        }
-      </ion-select>
-    </ion-item>
-    <ion-button
-      slot="end"
-      fill="clear"
-      color="secondary"
-      [disabled]="isLoading()"
-      (click)="refreshProducts()"
-      aria-label="Refresh products"
-    >
-      Refresh
-    </ion-button>
+    <div class="backend-toolbar">
+      <ion-item class="backend-selector" lines="none">
+        <ion-label>Backend</ion-label>
+        <ion-select
+          slot="end"
+          [value]="backend()"
+          (ionChange)="selectBackend($event)"
+          aria-label="Select product API backend"
+          interface="popover"
+        >
+          @for (option of backendOptions; track option.value) {
+          <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <div class="toolbar-actions">
+        <ion-button
+          fill="clear"
+          color="secondary"
+          [disabled]="isLoading()"
+          (click)="refreshProducts()"
+          aria-label="Refresh products"
+        >
+          Refresh
+        </ion-button>
+        <ion-note class="product-count" aria-live="polite">
+          {{ products().length }} {{ products().length === 1 ? 'product' : 'products' }} from {{ backendLabel() }}
+        </ion-note>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 

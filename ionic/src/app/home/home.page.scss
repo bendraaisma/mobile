@@ -13,6 +13,29 @@
   min-height: 8rem;
 }
 
+.backend-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.backend-selector {
+  flex: 1 1 12rem;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 0.5rem;
+  padding-inline-end: 0.5rem;
+}
+
+.product-count {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
 .product-card {
   display: flex;
   flex-direction: column;

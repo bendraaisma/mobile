@@ -57,9 +57,19 @@ describe('HomePage', () => {
     component.selectBackend(new CustomEvent('ionChange', { detail: { value: 'quarkus' } }));
 
     httpMock.expectOne(environment.productsApi.quarkus).flush([PRODUCTS[1]]);
+    fixture.detectChanges();
 
     expect(component.backend()).toBe('quarkus');
     expect(component.products().map((product) => product.title)).toEqual(['Gold Ring']);
+    expect(fixture.nativeElement.querySelector('.product-count').textContent).toContain('1 product from Quarkus');
+  });
+
+  it('shows the total API count even when product filters are active', () => {
+    component.onSearchInput(new CustomEvent('ionInput', { detail: { value: 'ring' } }));
+    fixture.detectChanges();
+
+    expect(component.filteredProducts()).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('.product-count').textContent).toContain('2 products from Spring Boot');
   });
 
   it('filters products by title and selected category', () => {
