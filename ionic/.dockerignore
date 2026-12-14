@@ -1,0 +1,9 @@
+node_modules
+android
+www
+.angular
+.git
+.vscode
+test-results
+playwright-report
+coverage
