@@ -96,11 +96,12 @@ Run these commands from `mobile/ionic/`:
 
 ```bash
 npm run test:unit
+npm run test:android-version
 npm run test:e2e
 npm run lint
 ```
 
-`npm test` runs both unit and end-to-end tests. Playwright starts its own development server on port `4311`; install its Chromium browser with `npx playwright install chromium` if it is missing. The end-to-end configuration is in [playwright.config.ts](playwright.config.ts).
+`npm test` runs the Angular unit and end-to-end tests. The Android version test runs separately and is also run in CI. Playwright starts its own development server on port `4311`; install its Chromium browser with `npx playwright install chromium` if it is missing. The end-to-end configuration is in [playwright.config.ts](playwright.config.ts).
 
 ## Building for Production
 
@@ -139,8 +140,11 @@ Build and sync the Android project:
 ```bash
 npm run build
 npx cap sync android
+npm run android:version
 npx cap open android
 ```
+
+The version command copies `version` and `androidVersionCode` from `package.json` into the generated Android project. Run it after adding or regenerating the project and after changing either value; increment the Android version code for each distributed update. The Docker APK build runs it automatically.
 
 After initial setup, rebuild the web app and run `npx cap sync android` whenever the web assets or native dependencies change. Rebuild and reinstall the APK after changing native resources. Android 12 and later use a system splash screen, which may briefly show the app icon instead of the full splash image.
 

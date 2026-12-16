@@ -48,6 +48,7 @@ test_ionic:
     - cd ionic
     - npm ci
     - npm run test:unit
+    - npm run test:android-version
     - npm run lint
 
 build_ionic_apk:
