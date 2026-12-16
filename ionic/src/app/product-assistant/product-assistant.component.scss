@@ -191,9 +191,15 @@
     padding: 0.75rem;
     border: 1px solid var(--ee-border);
     border-radius: 8px;
+    background: var(--ee-white);
     color: var(--ee-text);
     font: inherit;
     resize: vertical;
+  }
+
+  textarea::placeholder {
+    color: var(--ee-text-muted);
+    opacity: 1;
   }
 
   button {

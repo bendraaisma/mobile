@@ -40,6 +40,52 @@ test('keeps the assistant launcher visible while scrolling the catalogue', async
   expect(Math.abs(initialPosition!.y - scrolledPosition!.y)).toBeLessThan(2);
 });
 
+test('keeps assistant input and placeholder readable with dark native controls', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.route('**/api/*/products', async (route) => route.fulfill({ json: [] }));
+  await page.route('**/api/*/ai/status', async (route) =>
+    route.fulfill({ json: { available: true, status: 'ONLINE', message: null } }),
+  );
+  await page.goto('/');
+  await page.addStyleTag({ content: 'html { color-scheme: dark; }' });
+  await page.getByRole('button', { name: 'Ask AI about products' }).click();
+  const input = page.getByRole('textbox', { name: 'Ask me about our products' });
+  await expect(input).toBeEnabled();
+
+  const contrasts = await input.evaluate((element) => {
+    const channels = (color: string) => color.match(/[\d.]+/g)!.map(Number);
+    const luminance = (color: number[]) =>
+      color
+        .slice(0, 3)
+        .map((channel) => {
+          const value = channel / 255;
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        })
+        .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+    const style = getComputedStyle(element);
+    const placeholder = getComputedStyle(element, '::placeholder');
+    const background = channels(style.backgroundColor);
+    const contrast = (foreground: string, opacity: number) => {
+      const text = channels(foreground);
+      const alpha = (text[3] ?? 1) * opacity;
+      const blended = text.slice(0, 3).map((value, index) => value * alpha + background[index] * (1 - alpha));
+      const textLuminance = luminance(blended);
+      const backgroundLuminance = luminance(background);
+      return (
+        (Math.max(textLuminance, backgroundLuminance) + 0.05) / (Math.min(textLuminance, backgroundLuminance) + 0.05)
+      );
+    };
+    return {
+      backgroundOpacity: background[3] ?? 1,
+      text: contrast(style.color, Number(style.opacity)),
+      placeholder: contrast(placeholder.color, Number(placeholder.opacity) * Number(style.opacity)),
+    };
+  });
+  expect(contrasts.backgroundOpacity).toBe(1);
+  expect(contrasts.text).toBeGreaterThanOrEqual(4.5);
+  expect(contrasts.placeholder).toBeGreaterThanOrEqual(4.5);
+});
+
 test('asks the selected backend and opens a result from its original catalogue', async ({ page }) => {
   page.setDefaultTimeout(5_000);
   const product = {
