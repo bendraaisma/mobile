@@ -1,0 +1,113 @@
+@if (entryPointVisible()) {
+  <button
+    type="button"
+    class="assistant-launcher"
+    (click)="open()"
+    aria-label="Ask AI about products"
+    [attr.aria-expanded]="isOpen()"
+  >
+    <span aria-hidden="true">✦</span> Ask AI
+    <span class="assistant-launcher__indicator" [attr.data-status]="availability().status"></span>
+  </button>
+}
+
+<ion-modal
+  [isOpen]="isOpen()"
+  (didPresent)="scrollToLatest()"
+  (didDismiss)="onDismiss()"
+  aria-label="Product Assistant"
+>
+  <ng-template>
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-title>Product Assistant</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="startNewConversation()" aria-label="Start a new conversation">New</ion-button>
+          <ion-button (click)="close()" aria-label="Close Product Assistant">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+      <div class="assistant-status" role="status">
+        <span class="assistant-status__dot" [attr.data-status]="availability().status"></span>
+        <span>{{ statusLabel(availability().status) }}</span>
+      </div>
+    </ion-header>
+
+    <ion-content #conversation class="assistant-conversation">
+      <div class="assistant-messages" aria-live="polite">
+        @if (messages().length === 0) {
+          <div class="assistant-message assistant-message--assistant">{{ welcomeMessage }}</div>
+          <div class="assistant-prompts" aria-label="Suggested questions">
+            @for (prompt of prompts; track prompt) {
+              <button type="button" (click)="usePrompt(prompt)" [disabled]="!availability().available">
+                {{ prompt }}
+              </button>
+            }
+          </div>
+        }
+
+        @for (message of messages(); track $index) {
+          <article class="assistant-turn" [class.assistant-turn--user]="message.role === 'user'">
+            <div
+              class="assistant-message"
+              [class.assistant-message--assistant]="message.role === 'assistant'"
+              [class.assistant-message--user]="message.role === 'user'"
+            >
+              <span class="assistant-message__content" [textContent]="message.content.trimStart()"></span>
+              <time [attr.datetime]="message.createdAt.toISOString()">{{ message.createdAt | date: 'shortTime' }}</time>
+            </div>
+            @if (message.products?.length) {
+              <div class="assistant-products">
+                @for (product of message.products; track product.id) {
+                  <article class="assistant-product">
+                    <img [src]="productImage(product)" [alt]="product.title" loading="lazy" />
+                    <div class="assistant-product__body">
+                      <h3>{{ product.title }}</h3>
+                      <p>{{ product.description }}</p>
+                      <strong>{{ product.price | currency }}</strong>
+                      <button type="button" (click)="showProduct(message.backend, product.id)">
+                        View product ({{ backendLabel(message.backend) }})
+                      </button>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </article>
+        }
+
+        @if (statusMessage(); as message) {
+          <div
+            class="assistant-message assistant-message--assistant assistant-availability"
+            [attr.data-status]="availability().status"
+            [textContent]="message.trim()"
+          ></div>
+        }
+        @if (isSending()) {
+          <div class="assistant-message assistant-message--assistant" role="status">Product Assistant is thinking…</div>
+        }
+      </div>
+    </ion-content>
+
+    <ion-footer>
+      @if (error()) {
+        <p class="assistant-error" role="alert">{{ error() }}</p>
+      }
+      <form class="assistant-input" (ngSubmit)="send()">
+        <textarea
+          name="message"
+          rows="2"
+          maxlength="2000"
+          placeholder="Ask me about our products..."
+          aria-label="Ask me about our products"
+          [ngModel]="draft()"
+          (ngModelChange)="draft.set($event)"
+          (keydown)="onInputKeydown($event)"
+          [disabled]="isSending() || !availability().available"
+        ></textarea>
+        <button type="submit" [disabled]="isSending() || !availability().available || !draft().trim()">
+          {{ isSending() ? '...' : 'Send' }}
+        </button>
+      </form>
+    </ion-footer>
+  </ng-template>
+</ion-modal>

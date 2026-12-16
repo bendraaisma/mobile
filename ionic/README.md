@@ -26,6 +26,7 @@ During browser development, the Angular dev server proxies API and image request
 Ionic app
   ├── /api/{springboot|quarkus|micronaut|django|fast|aspnet|nestjs}/products
   │     └── development proxy → selected API → PostgreSQL
+  ├── /api/{backend}/ai/{status|chat} → selected API's product assistant
   └── /image/ → development proxy → Garage
 ```
 
@@ -38,6 +39,8 @@ Production builds use the public Showcase server for these routes; the developme
 - Search by title and filter by category.
 - Add products to the cart, adjust quantities, remove items, and undo the most recent removal.
 - See loading, empty, and error states.
+- Ask the Product Assistant about the selected backend's catalogue. Spring Boot currently supports AI; backends without a working status endpoint appear offline.
+- Keep the conversation when switching backends and open suggested products from the backend that returned them. Pending messages are canceled when the backend changes.
 
 ## Project Structure
 
@@ -45,7 +48,8 @@ Production builds use the public Showcase server for these routes; the developme
 src/
 ├── app/
 │   ├── app.routes.ts          # Home route
-│   └── home/                  # Catalogue, backend selection, and cart
+│   ├── home/                  # Catalogue, backend selection, and cart
+│   └── product-assistant/     # Backend-aware assistant and product suggestions
 ├── environments/              # API and image URLs for each build
 ├── global.scss                # Global Ionic styles
 └── theme/variables.scss       # Showcase colors and Ionic theme
@@ -67,7 +71,7 @@ proxy.conf.json                # Development API and image proxy
 
 ## Running Locally
 
-**Prerequisites:** Node.js 24, npm 11, and at least one running backend API. Spring Boot is selected by default. The APIs require PostgreSQL; Garage and its importer are needed for product images.
+**Prerequisites:** Node.js 24, npm 11, and at least one running backend API. Spring Boot is selected by default. Compose backends use PostgreSQL; Django and FastAPI also support SQLite standalone. Garage and its importer are needed for product images.
 
 From the Showcase repository root, start the services for all backend options and images:
 
@@ -84,7 +88,7 @@ npm start
 
 Open <http://localhost:4200>. If that port is in use, choose another with `npm start -- --port 4300`.
 
-The development proxy forwards the seven backend paths to ports `8080` through `8086` respectively, and `/image/` to Garage on port `3902`. See [proxy.conf.json](proxy.conf.json) for the mappings.
+The development proxy forwards the seven backend paths to the Compose host ports `8080` through `8086` respectively, and `/image/` to Garage on port `3902`. Standalone backend processes can use different ports; update [proxy.conf.json](proxy.conf.json) when necessary.
 
 ## Running Tests
 
@@ -92,11 +96,12 @@ Run these commands from `mobile/ionic/`:
 
 ```bash
 npm run test:unit
+npm run test:android-version
 npm run test:e2e
 npm run lint
 ```
 
-`npm test` runs both unit and end-to-end tests. Playwright starts its own development server on port `4311`; install its Chromium browser with `npx playwright install chromium` if it is missing. The end-to-end configuration is in [playwright.config.ts](playwright.config.ts).
+`npm test` runs the Angular unit and end-to-end tests. The Android version test runs separately and is also run in CI. Playwright starts its own development server on port `4311`; install its Chromium browser with `npx playwright install chromium` if it is missing. The end-to-end configuration is in [playwright.config.ts](playwright.config.ts).
 
 ## Building for Production
 
@@ -108,7 +113,7 @@ The web build is written to `www/`. This command does **not** produce an APK.
 
 ## Environment Configuration
 
-[environment.ts](src/environments/environment.ts) is used for development; production builds replace it with [environment.prod.ts](src/environments/environment.prod.ts). Development uses relative `/api/...` and `/image` paths through the dev-server proxy. Production uses `https://showcase.draaisma.tech` for both product APIs and images.
+[environment.ts](src/environments/environment.ts) is used for development; production builds replace it with [environment.prod.ts](src/environments/environment.prod.ts). Both configure an AI base URL for each backend; the assistant appends `/status` and `/chat`. Development uses relative `/api/...` and `/image` paths through the dev-server proxy. Production uses `https://showcase.draaisma.tech` for product APIs, AI, and images.
 
 On Android, the bundled Capacitor HTTP plugin is enabled in [capacitor.config.ts](capacitor.config.ts) so API requests use native networking rather than depending on WebView CORS access. Sync the Capacitor project after changing this configuration and test on a device. A production web build running in a browser still requires cross-origin access to be allowed by the server.
 
@@ -135,8 +140,11 @@ Build and sync the Android project:
 ```bash
 npm run build
 npx cap sync android
+npm run android:version
 npx cap open android
 ```
+
+The version command copies `version` and `androidVersionCode` from `package.json` into the generated Android project. Run it after adding or regenerating the project and after changing either value; increment the Android version code for each distributed update. The Docker APK build runs it automatically.
 
 After initial setup, rebuild the web app and run `npx cap sync android` whenever the web assets or native dependencies change. Rebuild and reinstall the APK after changing native resources. Android 12 and later use a system splash screen, which may briefly show the app icon instead of the full splash image.
 
@@ -160,7 +168,7 @@ The [mobile GitLab pipeline](../.gitlab-ci.yml) includes Auto DevOps, runs unit 
 
 Enable the mobile project's GitLab Container Registry and Kubernetes agent access. The pipeline uses GitLab's `CI_REGISTRY_USER` and `CI_REGISTRY_PASSWORD` to push and pull the image.
 
-**Image-pull limitation:** `CI_REGISTRY_PASSWORD` expires when its job ends, but Kubernetes retains it in the `ionic-apk-registry` Secret. Replacement pods may fail to pull the private image after that, for example on a new node. A long-lived registry deploy token with `read_registry` access is needed for reliable pulls after the job.
+**Image-pull limitation:** `CI_REGISTRY_PASSWORD` expires when its job ends, but Kubernetes retains it in the `ionic-apk-registry` Secret. Replacement pods may fail to pull the private image after that, for example on a new node. Reliable pulls require changing the deployment job to use a long-lived registry deploy token with `read_registry` access; the current job recreates the Secret with its short-lived credentials on every deployment.
 
 Both deployments serve the **debug** APK described above; a production deployment here does not turn it into a release-signed APK.
 

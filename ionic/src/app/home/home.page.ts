@@ -32,22 +32,15 @@ import {
 import type { Subscription } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { PRODUCT_API_BACKENDS, type ProductApiBackend, type ProductBackendSelection } from '../product-api';
+import {
+  type AssistantProductSelection,
+  ProductAssistantComponent,
+} from '../product-assistant/product-assistant.component';
 
 const CART_KEY = 'ee_cart_items';
 const SEARCH_KEY = 'ee_search_query';
 const CATEGORIES_KEY = 'ee_selected_categories';
-
-export const PRODUCT_API_BACKENDS = [
-  { value: 'springboot', label: 'Spring Boot' },
-  { value: 'quarkus', label: 'Quarkus' },
-  { value: 'micronaut', label: 'Micronaut' },
-  { value: 'django', label: 'Django' },
-  { value: 'fast', label: 'FastAPI' },
-  { value: 'aspnet', label: 'ASP.NET Core' },
-  { value: 'nestjs', label: 'NestJS' },
-] as const;
-
-type ProductApiBackend = (typeof PRODUCT_API_BACKENDS)[number]['value'];
 
 interface Product {
   id: number;
@@ -121,6 +114,7 @@ function writeStorage(key: string, value: string): void {
     IonToast,
     IonToolbar,
     IonFooter,
+    ProductAssistantComponent,
   ],
 })
 export class HomePage {
@@ -129,7 +123,8 @@ export class HomePage {
   private activeRequest?: Subscription;
 
   readonly backendOptions = PRODUCT_API_BACKENDS;
-  readonly backend = signal<ProductApiBackend>('springboot');
+  readonly backendSelection = signal<ProductBackendSelection>({ backend: 'springboot' });
+  readonly backend = computed(() => this.backendSelection().backend);
   readonly products = signal<Product[]>([]);
   readonly isLoading = signal(true);
   readonly error = signal<string | null>(null);
@@ -140,6 +135,8 @@ export class HomePage {
   readonly isCartOpen = signal(false);
   readonly addedProduct = signal<string | null>(null);
   readonly expandedDescriptions = signal(new Set<number>());
+  readonly selectedProductId = signal<number | null>(null);
+  readonly selectedProduct = computed(() => this.products().find((product) => product.id === this.selectedProductId()));
 
   readonly categories = computed(() =>
     [...new Set(this.products().map((product) => product.category))].sort((a, b) => a.localeCompare(b)),
@@ -172,11 +169,21 @@ export class HomePage {
       return;
     }
 
-    if (backend !== this.backend()) {
-      this.backend.set(backend);
-      this.products.set([]);
-      this.refreshProducts();
+    this.selectProductBackend(backend);
+  }
+
+  openAssistantProduct(selection: AssistantProductSelection): void {
+    this.selectProductBackend(selection.backend);
+    this.selectedProductId.set(selection.id);
+  }
+
+  private selectProductBackend(backend: ProductApiBackend): void {
+    if (backend === this.backend()) {
+      return;
     }
+    this.backendSelection.set({ backend });
+    this.products.set([]);
+    this.refreshProducts();
   }
 
   refreshProducts(): void {

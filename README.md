@@ -1,12 +1,18 @@
 # Showcase Mobile
 
-The Showcase mobile app is an Ionic and Angular product catalogue. Like the browser storefront, it lets users select a backend, browse and filter products, and manage a shopping cart.
+The Showcase mobile app is an Ionic and Angular product catalogue. Like the browser storefront, it lets users select a backend, browse and filter products, manage a shopping cart, and use the Product Assistant when the selected backend supports it.
 
 The app's development, testing, and Android packaging information is in [ionic/README.md](ionic/README.md).
 
 ## Local development
 
-The app can be run in a browser using the Ionic project's Angular development server. The backend APIs require PostgreSQL; Garage and its image importer are also needed to display product images. See the [Ionic README](ionic/README.md) for setup.
+The app can be run in a browser using the Ionic project's Angular development server. The Compose backend services require PostgreSQL; Django and FastAPI also support SQLite standalone. Garage and its image importer are needed to display product images. See the [Ionic README](ionic/README.md) for setup.
+
+## CI registry
+
+Kaniko pushes images and cache layers to `gitlab-registry.gitlab.svc.cluster.local:5000` by default. Override `PUSH_REGISTRY` with another HTTP registry address if needed. The runner must resolve and reach this Service, and it must use the same registry and storage as `CI_REGISTRY` because scans and deployments still pull via the public address.
+
+The internal connection uses unencrypted HTTP, exposing registry traffic and authentication tokens to the cluster network; use a trusted network or configure TLS and remove `--insecure-registry`. The runner must also reach the registry's authentication endpoint. Verify that upload and storage redirects do not send large uploads through the public proxy; GitLab's registry chart supports `registry.relativeurls` for relative upload URLs.
 
 ## Android distribution
 

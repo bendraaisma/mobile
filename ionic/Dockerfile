@@ -23,6 +23,7 @@ RUN npm run build \
     && npx cap add android \
     && npx capacitor-assets generate --android --assetPath src/assets \
     && npx cap sync android \
+    && npm run android:version \
     && cd android \
     && ./gradlew --no-daemon assembleDebug
 
