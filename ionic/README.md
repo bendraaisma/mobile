@@ -71,7 +71,7 @@ proxy.conf.json                # Development API and image proxy
 
 ## Running Locally
 
-**Prerequisites:** Node.js 24, npm 11, and at least one running backend API. Spring Boot is selected by default. The APIs require PostgreSQL; Garage and its importer are needed for product images.
+**Prerequisites:** Node.js 24, npm 11, and at least one running backend API. Spring Boot is selected by default. Compose backends use PostgreSQL; Django and FastAPI also support SQLite standalone. Garage and its importer are needed for product images.
 
 From the Showcase repository root, start the services for all backend options and images:
 
@@ -88,7 +88,7 @@ npm start
 
 Open <http://localhost:4200>. If that port is in use, choose another with `npm start -- --port 4300`.
 
-The development proxy forwards the seven backend paths to ports `8080` through `8086` respectively, and `/image/` to Garage on port `3902`. See [proxy.conf.json](proxy.conf.json) for the mappings.
+The development proxy forwards the seven backend paths to the Compose host ports `8080` through `8086` respectively, and `/image/` to Garage on port `3902`. Standalone backend processes can use different ports; update [proxy.conf.json](proxy.conf.json) when necessary.
 
 ## Running Tests
 
@@ -164,7 +164,7 @@ The [mobile GitLab pipeline](../.gitlab-ci.yml) includes Auto DevOps, runs unit 
 
 Enable the mobile project's GitLab Container Registry and Kubernetes agent access. The pipeline uses GitLab's `CI_REGISTRY_USER` and `CI_REGISTRY_PASSWORD` to push and pull the image.
 
-**Image-pull limitation:** `CI_REGISTRY_PASSWORD` expires when its job ends, but Kubernetes retains it in the `ionic-apk-registry` Secret. Replacement pods may fail to pull the private image after that, for example on a new node. A long-lived registry deploy token with `read_registry` access is needed for reliable pulls after the job.
+**Image-pull limitation:** `CI_REGISTRY_PASSWORD` expires when its job ends, but Kubernetes retains it in the `ionic-apk-registry` Secret. Replacement pods may fail to pull the private image after that, for example on a new node. Reliable pulls require changing the deployment job to use a long-lived registry deploy token with `read_registry` access; the current job recreates the Secret with its short-lived credentials on every deployment.
 
 Both deployments serve the **debug** APK described above; a production deployment here does not turn it into a release-signed APK.
 
