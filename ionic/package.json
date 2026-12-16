@@ -1,12 +1,14 @@
 {
   "name": "ionic",
-  "version": "1.1.0",
+  "version": "1.2.0",
+  "androidVersionCode": 1,
   "author": "Ionic Framework",
   "homepage": "https://ionicframework.com/",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "android:version": "node scripts/set-android-version.mjs",
     "watch": "ng build --watch --configuration development",
     "lint": "npm run eslint && npm run typecheck:e2e && npm run prettier -- --check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
@@ -15,6 +17,7 @@
     "typecheck:e2e": "tsc -p tsconfig.e2e.json",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "ng test --no-watch",
+    "test:android-version": "node --test scripts/set-android-version.test.mjs",
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test"
   },
