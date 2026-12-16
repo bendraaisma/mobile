@@ -8,6 +8,12 @@ The app's development, testing, and Android packaging information is in [ionic/R
 
 The app can be run in a browser using the Ionic project's Angular development server. The backend APIs require PostgreSQL; Garage and its image importer are also needed to display product images. See the [Ionic README](ionic/README.md) for setup.
 
+## CI registry
+
+Kaniko pushes images and cache layers to `gitlab-registry.gitlab.svc.cluster.local:5000` by default. Override `PUSH_REGISTRY` with another HTTP registry address if needed. The runner must resolve and reach this Service, and it must use the same registry and storage as `CI_REGISTRY` because scans and deployments still pull via the public address.
+
+The internal connection uses unencrypted HTTP, exposing registry traffic and authentication tokens to the cluster network; use a trusted network or configure TLS and remove `--insecure-registry`. The runner must also reach the registry's authentication endpoint. Verify that upload and storage redirects do not send large uploads through the public proxy; GitLab's registry chart supports `registry.relativeurls` for relative upload URLs.
+
 ## Android distribution
 
 The Compose stack builds a debug APK download service, linked from the Angular storefront. See the [Ionic README](ionic/README.md#docker-debug-apk-download) for local use and the limitations of debug builds; release distribution requires separate signing and deployment.

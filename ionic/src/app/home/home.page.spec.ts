@@ -64,6 +64,19 @@ describe('HomePage', () => {
     expect(fixture.nativeElement.querySelector('.product-count').textContent).toContain('1 product from Quarkus');
   });
 
+  it('opens an assistant result using the catalogue from its original backend', () => {
+    component.selectBackend(new CustomEvent('ionChange', { detail: { value: 'quarkus' } }));
+    httpMock.expectOne(environment.productsApi.quarkus).flush([PRODUCTS[1]]);
+    component.openAssistantProduct({ backend: 'springboot', id: 1 });
+    expect(component.isLoading()).toBe(true);
+    httpMock.expectOne(environment.productsApi.springboot).flush(PRODUCTS);
+
+    expect(component.backend()).toBe('springboot');
+    expect(component.selectedProduct()?.title).toBe('Blue Shirt');
+    component.addToCart(component.selectedProduct()!);
+    expect(component.cartItems()[0].id).toBe(1);
+  });
+
   it('resolves product images against an absolute image base URL', () => {
     const originalBaseUrl = environment.imageBaseUrl;
     environment.imageBaseUrl = 'https://example.test/image';
