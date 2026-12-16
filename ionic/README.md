@@ -26,6 +26,7 @@ During browser development, the Angular dev server proxies API and image request
 Ionic app
   ├── /api/{springboot|quarkus|micronaut|django|fast|aspnet|nestjs}/products
   │     └── development proxy → selected API → PostgreSQL
+  ├── /api/{backend}/ai/{status|chat} → selected API's product assistant
   └── /image/ → development proxy → Garage
 ```
 
@@ -38,6 +39,8 @@ Production builds use the public Showcase server for these routes; the developme
 - Search by title and filter by category.
 - Add products to the cart, adjust quantities, remove items, and undo the most recent removal.
 - See loading, empty, and error states.
+- Ask the Product Assistant about the selected backend's catalogue. Spring Boot currently supports AI; backends without a working status endpoint appear offline.
+- Keep the conversation when switching backends and open suggested products from the backend that returned them. Pending messages are canceled when the backend changes.
 
 ## Project Structure
 
@@ -45,7 +48,8 @@ Production builds use the public Showcase server for these routes; the developme
 src/
 ├── app/
 │   ├── app.routes.ts          # Home route
-│   └── home/                  # Catalogue, backend selection, and cart
+│   ├── home/                  # Catalogue, backend selection, and cart
+│   └── product-assistant/     # Backend-aware assistant and product suggestions
 ├── environments/              # API and image URLs for each build
 ├── global.scss                # Global Ionic styles
 └── theme/variables.scss       # Showcase colors and Ionic theme
@@ -108,7 +112,7 @@ The web build is written to `www/`. This command does **not** produce an APK.
 
 ## Environment Configuration
 
-[environment.ts](src/environments/environment.ts) is used for development; production builds replace it with [environment.prod.ts](src/environments/environment.prod.ts). Development uses relative `/api/...` and `/image` paths through the dev-server proxy. Production uses `https://showcase.draaisma.tech` for both product APIs and images.
+[environment.ts](src/environments/environment.ts) is used for development; production builds replace it with [environment.prod.ts](src/environments/environment.prod.ts). Both configure an AI base URL for each backend; the assistant appends `/status` and `/chat`. Development uses relative `/api/...` and `/image` paths through the dev-server proxy. Production uses `https://showcase.draaisma.tech` for product APIs, AI, and images.
 
 On Android, the bundled Capacitor HTTP plugin is enabled in [capacitor.config.ts](capacitor.config.ts) so API requests use native networking rather than depending on WebView CORS access. Sync the Capacitor project after changing this configuration and test on a device. A production web build running in a browser still requires cross-origin access to be allowed by the server.
 
