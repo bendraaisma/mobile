@@ -19,3 +19,9 @@ The internal connection uses unencrypted HTTP, exposing registry traffic and aut
 The Compose stack builds a debug APK download service, linked from the Angular storefront. See the [Ionic README](ionic/README.md#docker-debug-apk-download) for local use and the limitations of debug builds; release distribution requires separate signing and deployment.
 
 The [GitLab pipeline](.gitlab-ci.yml) deploys the debug APK service to staging automatically and to production manually. See [Kubernetes deployment](ionic/README.md#kubernetes-deployment) for registry and cluster prerequisites.
+
+## SonarQube analysis
+
+The pipeline analyzes Ionic as `${CI_PROJECT_PATH_SLUG}-ionic` on the default branch when Ionic or the CI configuration changes. Analysis is non-blocking, does not wait for the quality gate, and does not import test coverage. Community Build does not analyze other branches or merge requests.
+
+Configure `SONAR_HOST_URL` and a masked, protected `SONAR_TOKEN` in GitLab CI/CD variables, available to the default branch. The token must have permission to analyze the project and, if it does not already exist, to create it. The runner must reach SonarQube and the npm registry.
