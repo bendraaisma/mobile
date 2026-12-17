@@ -22,6 +22,6 @@ The [GitLab pipeline](.gitlab-ci.yml) deploys the debug APK service to staging a
 
 ## SonarQube analysis
 
-The pipeline analyzes Ionic as `${CI_PROJECT_PATH_SLUG}-ionic` on the default branch when Ionic or the CI configuration changes. Analysis is non-blocking, does not wait for the quality gate, and does not import test coverage. Community Build does not analyze other branches or merge requests.
+The test job publishes JUnit reports for the pipeline's Tests tab, a line coverage percentage, a Cobertura report for merge request annotations, and HTML and LCOV reports as artifacts. The pipeline analyzes Ionic as `${CI_PROJECT_PATH_SLUG}-ionic` on the default branch when Ionic or the CI configuration changes. The SonarQube job downloads the test job's LCOV report and imports it into the analysis. Analysis is non-blocking and does not wait for the quality gate. Community Build does not analyze other branches or merge requests.
 
 Configure `SONAR_HOST_URL` and a masked, protected `SONAR_TOKEN` in GitLab CI/CD variables, available to the default branch. The token must have permission to analyze the project and, if it does not already exist, to create it. The runner must reach SonarQube and the npm registry.

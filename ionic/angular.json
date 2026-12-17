@@ -101,7 +101,15 @@
             "buildTarget": "::development",
             "runnerConfig": "vitest.config.mts",
             "setupFiles": ["src/test-setup.ts"],
-            "tsConfig": "tsconfig.spec.json"
+            "tsConfig": "tsconfig.spec.json",
+            "coverageInclude": ["src/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts", "src/test-setup.ts"],
+            "coverageReporters": ["text-summary", "html", "lcovonly", "cobertura"]
+          },
+          "configurations": {
+            "ci": {
+              "reporters": ["default", ["junit", { "outputFile": "test-results/unit.xml" }]]
+            }
           }
         },
         "lint": {

@@ -47,15 +47,27 @@ test_ionic:
   script:
     - cd ionic
     - npm ci
-    - npm run test:unit
-    - npm run test:android-version
+    - npm run test:unit:coverage -- --configuration=ci
+    - npm run test:android-version:ci
     - npm run lint
+  coverage: '/Lines\s*:\s*([\d.]+)%/'
+  artifacts:
+    when: always
+    reports:
+      junit: ionic/test-results/*.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: ionic/coverage/app/cobertura-coverage.xml
+    paths:
+      - ionic/coverage/app/
 
 sonar_ionic:
   stage: test
   image: node:24
   allow_failure: true
-  needs: []
+  needs:
+    - job: test_ionic
+      artifacts: true
   variables:
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
     GIT_DEPTH: "0"
@@ -66,7 +78,7 @@ sonar_ionic:
   script:
     - cd ionic
     - npm ci
-    - npx --yes --package=@sonar/scan@5.1.0 sonar-scanner-npm "-Dsonar.projectKey=${CI_PROJECT_PATH_SLUG}-ionic" "-Dsonar.projectName=${CI_PROJECT_PATH_SLUG}-ionic" -Dsonar.sources=src,scripts -Dsonar.tests=src,scripts,e2e "-Dsonar.test.inclusions=**/*.spec.ts,**/*.test.mjs"
+    - npx --yes --package=@sonar/scan@5.1.0 sonar-scanner-npm "-Dsonar.projectKey=${CI_PROJECT_PATH_SLUG}-ionic" "-Dsonar.projectName=${CI_PROJECT_PATH_SLUG}-ionic" -Dsonar.sources=src,scripts -Dsonar.tests=src,scripts,e2e "-Dsonar.test.inclusions=**/*.spec.ts,**/*.test.mjs" -Dsonar.javascript.lcov.reportPaths=coverage/app/lcov.info
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       changes:

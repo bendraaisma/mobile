@@ -96,12 +96,15 @@ Run these commands from `mobile/ionic/`:
 
 ```bash
 npm run test:unit
+npm run test:unit:coverage
 npm run test:android-version
 npm run test:e2e
 npm run lint
 ```
 
 `npm test` runs the Angular unit and end-to-end tests. The Android version test runs separately and is also run in CI. Playwright starts its own development server on port `4311`; install its Chromium browser with `npx playwright install chromium` if it is missing. The end-to-end configuration is in [playwright.config.ts](playwright.config.ts).
+
+Unit coverage includes TypeScript source files, including untested files, but excludes specs, the test setup, and HTML templates. Reports are written to `coverage/app/`: open `index.html` for the HTML report, or use `lcov.info` and `cobertura-coverage.xml` for SonarQube and GitLab respectively. To reproduce the CI unit report, run `npm run test:unit:coverage -- --configuration=ci`; this also writes `test-results/unit.xml` for GitLab. The CI Android version test writes a separate JUnit report using `npm run test:android-version:ci`. End-to-end tests are not run by the pipeline.
 
 ## Building for Production
 
