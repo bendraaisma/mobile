@@ -6,11 +6,11 @@ import { vi } from 'vitest';
 
 import type { ProductBackendSelection } from '../product-api';
 
-import { AiAssistantService, type AiAvailability, type AiChatResponse } from './ai-assistant.service';
+import { AiAssistantService, type AiAvailability, type AiChatResult } from './ai-assistant.service';
 import { ProductAssistantComponent } from './product-assistant.component';
 
 const ONLINE: AiAvailability = { available: true, status: 'ONLINE', message: null };
-const PRODUCT_RESPONSE: AiChatResponse = {
+const PRODUCT_RESPONSE: AiChatResult = {
   message: { role: 'assistant', content: ' Here is a match.' },
   products: [
     { id: 12, title: 'Laptop', price: 499, description: 'A laptop', category: 'electronics', image: 'laptop.png' },
@@ -20,11 +20,11 @@ const PRODUCT_RESPONSE: AiChatResponse = {
 describe('ProductAssistantComponent', () => {
   let fixture: ComponentFixture<ProductAssistantComponent>;
   let component: ProductAssistantComponent;
-  let response: Subject<AiChatResponse>;
+  let response: Subject<AiChatResult>;
   let service: { getStatus: ReturnType<typeof vi.fn>; chat: ReturnType<typeof vi.fn> };
 
   async function createComponent(status: AiAvailability = ONLINE): Promise<void> {
-    response = new Subject<AiChatResponse>();
+    response = new Subject<AiChatResult>();
     service = {
       getStatus: vi.fn(() => of(status)),
       chat: vi.fn(() => response),

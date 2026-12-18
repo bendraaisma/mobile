@@ -23,13 +23,13 @@ import {
   type AiAvailability,
   type AiAvailabilityStatus,
   type AiChatMessage,
-  type AiProduct,
+  type AiCatalogProduct,
 } from './ai-assistant.service';
 
 interface ConversationEntry extends AiChatMessage {
   createdAt: Date;
   backend: ProductApiBackend;
-  products?: AiProduct[];
+  products?: AiCatalogProduct[];
 }
 
 export interface AssistantProductSelection {
@@ -232,7 +232,7 @@ export class ProductAssistantComponent {
     return PRODUCT_API_BACKENDS.find((option) => option.value === backend)?.label ?? backend;
   }
 
-  productImage(product: AiProduct): string {
+  productImage(product: AiCatalogProduct): string {
     const baseUrl = new URL(`${environment.imageBaseUrl.replace(/\/?$/, '/')}`, window.location.origin);
     return new URL(product.image, baseUrl).toString();
   }

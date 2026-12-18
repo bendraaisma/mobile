@@ -18,7 +18,7 @@ export interface AiChatMessage {
   content: string;
 }
 
-export interface AiProduct {
+export interface AiCatalogProduct {
   id: number;
   title: string;
   price: number;
@@ -27,9 +27,9 @@ export interface AiProduct {
   image: string;
 }
 
-export interface AiChatResponse {
+export interface AiChatResult {
   message: AiChatMessage;
-  products: AiProduct[];
+  products: AiCatalogProduct[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -47,8 +47,8 @@ export class AiAssistantService {
     );
   }
 
-  chat(backend: ProductApiBackend, messages: AiChatMessage[]): Observable<AiChatResponse> {
-    return this.http.post<AiChatResponse>(`${environment.aiApi[backend]}/chat`, { messages });
+  chat(backend: ProductApiBackend, messages: AiChatMessage[]): Observable<AiChatResult> {
+    return this.http.post<AiChatResult>(`${environment.aiApi[backend]}/chat`, { messages });
   }
 }
 
