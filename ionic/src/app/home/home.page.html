@@ -15,16 +15,16 @@
     <div class="backend-toolbar">
       <ion-select
         class="backend-selector ion-padding-start"
-        label="Backend"
+        label="Backend implementation"
         labelPlacement="start"
         justify="start"
         [value]="backend()"
         (ionChange)="selectBackend($event)"
-        aria-label="Select product API backend"
+        aria-label="Select backend implementation"
         interface="popover"
       >
         @for (option of backendOptions; track option.value) {
-        <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
+        <ion-select-option [value]="option.value">{{ option.language }} / {{ option.label }}</ion-select-option>
         }
       </ion-select>
       <div class="toolbar-actions">

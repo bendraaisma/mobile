@@ -127,7 +127,7 @@ test('asks the selected backend and opens a result from its original catalogue',
   await expect(assistant).not.toBeVisible();
 
   await page.locator('ion-select.backend-selector [part="control"]').click();
-  await page.getByRole('radio', { name: 'Quarkus' }).click();
+  await page.getByRole('radio', { name: 'Java / Quarkus' }).click();
   await page.getByRole('button', { name: 'Ask AI about products' }).click();
   await expect(page.locator('.assistant-status')).toHaveText('Offline');
   await expect(page.getByText('Our AI assistant is temporarily unavailable. Please try again later.')).toBeVisible();

@@ -53,6 +53,29 @@ describe('HomePage', () => {
     expect(component).toBeTruthy();
   });
 
+  it('labels the backend implementation selector', () => {
+    const selector: HTMLIonSelectElement = fixture.nativeElement.querySelector('ion-select.backend-selector');
+    expect(selector.getAttribute('label')).toBe('Backend implementation');
+    expect(selector.shadowRoot?.querySelector('button')?.getAttribute('aria-label')).toContain(
+      'Select backend implementation',
+    );
+  });
+
+  it('shows the language and framework for each backend option', () => {
+    const options: NodeListOf<HTMLIonSelectOptionElement> = fixture.nativeElement.querySelectorAll(
+      'ion-select.backend-selector ion-select-option',
+    );
+    expect(Array.from(options, (option) => [option.value, option.textContent?.trim()])).toEqual([
+      ['springboot', 'Java / Spring Boot'],
+      ['quarkus', 'Java / Quarkus'],
+      ['micronaut', 'Java / Micronaut'],
+      ['django', 'Python / Django'],
+      ['fast', 'Python / FastAPI'],
+      ['aspnet', 'C# / ASP.NET Core'],
+      ['nestjs', 'Node.js / NestJS'],
+    ]);
+  });
+
   it('loads products from a selected backend', () => {
     component.selectBackend(new CustomEvent('ionChange', { detail: { value: 'quarkus' } }));
 
