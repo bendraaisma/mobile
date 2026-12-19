@@ -25,3 +25,12 @@ The [GitLab pipeline](.gitlab-ci.yml) deploys the debug APK service to staging a
 The test job publishes JUnit reports for the pipeline's Tests tab, a line coverage percentage, a Cobertura report for merge request annotations, and HTML and LCOV reports as artifacts. The pipeline analyzes Ionic as `${CI_PROJECT_PATH_SLUG}-ionic` on the default branch when Ionic or the CI configuration changes. The SonarQube job downloads the test job's LCOV report and imports it into the analysis. Analysis is non-blocking and does not wait for the quality gate. Community Build does not analyze other branches or merge requests.
 
 Configure `SONAR_HOST_URL` and a masked, protected `SONAR_TOKEN` in GitLab CI/CD variables, available to the default branch. The token must have permission to analyze the project and, if it does not already exist, to create it. The runner must reach SonarQube and the npm registry.
+
+## Snyk monitoring
+
+The default-branch pipeline monitors Ionic's npm production dependencies as
+`${CI_PROJECT_PATH_SLUG}-ionic`, matching SonarQube, when
+Ionic or the CI configuration changes. The job is non-blocking; inspect job warnings for
+failures. Configure a masked, protected `SNYK_TOKEN` GitLab CI/CD variable and optionally
+`SNYK_CFG_ORG` to select the Snyk organization. The runner needs access to Snyk and npm.
+The named scan can create a new project rather than rename an existing CLI project.

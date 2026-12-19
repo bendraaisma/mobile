@@ -85,6 +85,22 @@ sonar_ionic:
         - .gitlab-ci.yml
         - ionic/**/*
 
+snyk_ionic:
+  stage: test
+  image: node:24
+  allow_failure: true
+  needs: []
+  script:
+    - ': "${SNYK_TOKEN:?Set SNYK_TOKEN in GitLab CI/CD variables}"'
+    - cd ionic
+    - npm ci
+    - npx --yes --package=snyk@1.1310.0 snyk monitor --file=package.json --project-name="${CI_PROJECT_PATH_SLUG}-ionic" --remote-repo-url="$CI_PROJECT_URL"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - .gitlab-ci.yml
+        - ionic/**/*
+
 build_ionic_apk:
   stage: build
   image:
