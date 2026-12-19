@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+  echo "Usage: xtool-ios [debug|release] [--ipa] [--sign] [--skip-web-build]"
+}
+
+configuration=debug
+if [[ ${1:-} == debug || ${1:-} == release ]]; then
+  configuration=$1
+  shift
+fi
+
+options=()
+ipa=false
+build_web=true
+while (($#)); do
+  case "$1" in
+    --ipa) ipa=true; options+=("$1") ;;
+    --sign) options+=("$1") ;;
+    --skip-web-build) build_web=false ;;
+    --help|-h) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+  shift
+done
+
+root=$PWD
+for command in node npm swift xtool tee realpath; do
+  if ! command -v "$command" >/dev/null 2>&1; then
+    echo "Missing required command: $command" >&2
+    exit 1
+  fi
+done
+script=$(realpath -- "${BASH_SOURCE[0]}")
+tool_root=$(cd -- "$(dirname -- "$script")/.." && pwd)
+
+cap_cli=$(node "$tool_root/lib/project.cjs" cli)
+node "$tool_root/lib/project.cjs" preflight
+
+mkdir -p xtool-ios/xtool
+log="$root/xtool-ios/xtool/build-$configuration.log"
+exec > >(tee "$log") 2>&1
+trap 'echo "Build failed at line $LINENO; log: $log" >&2' ERR
+
+echo "Build log: $log"
+node --version
+npm --version
+swift --version
+xtool_version=$(xtool --version)
+echo "$xtool_version"
+if [[ $xtool_version != "xtool 2.0.0-beta.4" ]]; then
+  echo "xtool 2.0.0-beta.4 is required." >&2
+  exit 1
+fi
+
+node "$tool_root/lib/prepare.cjs"
+node "$tool_root/lib/prepare.cjs" --check
+if "$build_web"; then
+  npm run build
+fi
+node "$cap_cli" copy ios
+node "$tool_root/lib/prepare.cjs" --check-classes
+node "$tool_root/lib/project.cjs" check-web
+node "$tool_root/lib/generate.cjs" "$configuration"
+product_name=$(node -e '
+const { productName } = require("./xtool-ios/.generated-files.json");
+if (typeof productName !== "string" || !/^[\p{L}\p{N}_][\p{L}\p{N} _.-]*$/u.test(productName)) {
+  throw new Error("Invalid generated Xcode product name.");
+}
+process.stdout.write(productName);
+')
+
+cd xtool-ios
+xtool dev build --configuration "$configuration" "${options[@]}"
+if "$ipa"; then
+  cp "xtool/$product_name.ipa" "xtool/$product_name-$configuration.ipa"
+  echo "IPA: $root/xtool-ios/xtool/$product_name-$configuration.ipa"
+fi
+echo "Build completed; output: $root/xtool-ios/xtool"

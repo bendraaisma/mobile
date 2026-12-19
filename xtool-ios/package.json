@@ -1,0 +1,28 @@
+{
+  "name": "xtool-ios",
+  "version": "0.1.0",
+  "description": "Build Capacitor iOS applications on Linux with xtool",
+  "license": "UNLICENSED",
+  "keywords": ["capacitor", "ionic", "ios", "linux", "xtool"],
+  "engines": {
+    "node": ">=24"
+  },
+  "os": ["linux"],
+  "bin": {
+    "xtool-ios": "bin/xtool-ios"
+  },
+  "files": ["bin/", "lib/"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/app": "9.0.2",
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  }
+}

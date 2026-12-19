@@ -76,3 +76,5 @@ Thumbs.db
 /playwright/.cache/
 
 /android
+/ios
+/xtool-ios/
