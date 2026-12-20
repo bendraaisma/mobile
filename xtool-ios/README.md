@@ -45,8 +45,35 @@ The generated project, logs, backups and IPAs are under `xtool-ios/` in the
 app root; add that directory to the app's `.gitignore`. Deleting it also
 deletes those outputs and backups. IPA names use the Xcode `PRODUCT_NAME`.
 An unsigned IPA is not installable on an iPhone without appropriate signing
-and provisioning. Configure xtool signing separately and use `--sign`; signing
-and device installation have not been verified.
+and provisioning. Signing and device installation have not been verified.
+
+### Personal-device testing
+
+xtool documents signing with a free Apple Account for testing on a personal
+iPhone. A paid Apple Developer Program membership is needed for distribution
+through services such as TestFlight. On Linux, install `usbmuxd` as described
+in [xtool's setup guide](https://github.com/xtool-org/xtool/blob/2.0.0-beta.4/Documentation/xtool.docc/Installation-Linux.md).
+
+1. Connect and unlock the iPhone over USB, trust the computer if prompted, and
+   check detection with `xtool devices --usb --no-wait`.
+2. Check `xtool auth status`; if needed, run
+   `xtool auth login --mode password` and select your personal team. Enter
+   credentials and two-factor codes only at interactive prompts. Password
+   authentication uses private Apple APIs and xtool reports using a
+   third-party service for device-identification data; review its documentation
+   and account-security implications. Login replaces the existing xtool session.
+3. Build with `npx xtool-ios debug --ipa`, then install the IPA path printed
+   by the build using `xtool install --usb <path-to-ipa>`. xtool attempts to
+   register the device, provision and sign a temporary copy, and install it;
+   the original IPA is unchanged. Review any certificate revocation request.
+4. If prompted, enable Developer Mode and trust the developer in iPhone
+   settings. Free Personal Team provisioning profiles
+   [expire after seven days](https://developer.apple.com/help/account/basics/about-your-developer-account);
+   rebuild and reinstall after expiration.
+
+As noted above, set `APPIMAGE_EXTRACT_AND_RUN=1` for each command if the xtool
+AppImage cannot use FUSE. To request a separately signed IPA, configure xtool
+signing and pass `--sign`; verify the resulting signing and provisioning.
 
 ## Behavior and limitations
 

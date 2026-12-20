@@ -2,7 +2,7 @@
 
 The Showcase mobile app is an Ionic and Angular product catalogue. Like the browser storefront, it lets users select a backend, browse and filter products, manage a shopping cart, and use the Product Assistant when the selected backend supports it.
 
-The app's development, testing, and Android packaging information is in [ionic/README.md](ionic/README.md).
+The app's development, testing, and mobile build information is in [ionic/README.md](ionic/README.md).
 
 ## Local development
 
@@ -19,6 +19,14 @@ The internal connection uses unencrypted HTTP, exposing registry traffic and aut
 The Compose stack builds a debug APK download service, linked from the Angular storefront. See the [Ionic README](ionic/README.md#docker-debug-apk-download) for local use and the limitations of debug builds; release distribution requires separate signing and deployment.
 
 The [GitLab pipeline](.gitlab-ci.yml) deploys the debug APK service to staging automatically and to production manually. See [Kubernetes deployment](ionic/README.md#kubernetes-deployment) for registry and cluster prerequisites.
+
+## iOS builds
+
+The existing Capacitor project supports standard Xcode builds. An
+[experimental xtool build](ionic/README.md#linux-ios-build-with-xtool) can
+also produce IPAs on Linux using the [xtool-ios package](xtool-ios/README.md).
+Signing and installation on an iPhone have not been verified. Docker and CI
+currently build the Android APK only.
 
 ## SonarQube analysis
 
