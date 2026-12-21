@@ -37,7 +37,7 @@ Run commands from the app's root. The CLI respects Capacitor's `ios.path` and
 `cap sync`, create the native project, or generate icons.
 
 ```text
-xtool-ios [debug|release] [--ipa] [--sign] [--skip-web-build]
+xtool-ios [debug|release] [--ipa] [--sign] [--adhoc] [--skip-web-build]
 ```
 
 If FUSE is unavailable for an AppImage, set `APPIMAGE_EXTRACT_AND_RUN=1`.

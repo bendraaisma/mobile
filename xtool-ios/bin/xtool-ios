@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 usage() {
-  echo "Usage: xtool-ios [debug|release] [--ipa] [--sign] [--skip-web-build]"
+  echo "Usage: xtool-ios [debug|release] [--ipa] [--sign] [--adhoc] [--skip-web-build]"
 }
 
 configuration=debug
@@ -13,11 +13,13 @@ fi
 
 options=()
 ipa=false
+adhoc=false
 build_web=true
 while (($#)); do
   case "$1" in
     --ipa) ipa=true; options+=("$1") ;;
     --sign) options+=("$1") ;;
+    --adhoc) adhoc=true; ipa=true; options+=("--ipa") ;;
     --skip-web-build) build_web=false ;;
     --help|-h) usage; exit 0 ;;
     *) usage >&2; exit 2 ;;
@@ -26,7 +28,11 @@ while (($#)); do
 done
 
 root=$PWD
-for command in node npm swift xtool tee realpath; do
+required=(node npm swift xtool tee realpath)
+if "$adhoc"; then
+  required+=(ldid zip unzip)
+fi
+for command in "${required[@]}"; do
   if ! command -v "$command" >/dev/null 2>&1; then
     echo "Missing required command: $command" >&2
     exit 1
@@ -76,5 +82,16 @@ xtool dev build --configuration "$configuration" "${options[@]}"
 if "$ipa"; then
   cp "xtool/$product_name.ipa" "xtool/$product_name-$configuration.ipa"
   echo "IPA: $root/xtool-ios/xtool/$product_name-$configuration.ipa"
+  if "$adhoc"; then
+    # Pseudo-signature for emulators/devices that do not enforce Apple trust.
+    work=$(mktemp -d)
+    unzip -q "xtool/$product_name.ipa" -d "$work"
+    ldid -S "$work/Payload/$product_name.app"
+    signed="$root/xtool-ios/xtool/$product_name-$configuration-adhoc.ipa"
+    rm -f "$signed"
+    (cd "$work" && zip -qry "$signed" Payload)
+    rm -rf "$work"
+    echo "Ad-hoc signed IPA: $signed"
+  fi
 fi
 echo "Build completed; output: $root/xtool-ios/xtool"
